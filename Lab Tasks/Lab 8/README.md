@@ -31,8 +31,6 @@ Lab Tasks/Lab 8/
 ├── tsconfig.json
 ├── nest-cli.json
 ├── README.md
-├── test/
-│   └── api.test.js               # 18 automated integration tests (Node native test runner)
 └── src/
     ├── main.ts                   # Bootstraps NestJS app on port 3008 (CORS enabled)
     ├── app.controller.ts         # Root info & /health check
@@ -153,35 +151,3 @@ npm run start:dev
 ```
 The server will start listening at **`http://localhost:3008`**.
 
----
-
-## 5. Automated Integration Testing
-
-An automated test suite using Node.js's native test runner (`node:test` and `node:assert/strict`) runs against the NestJS application without requiring third-party testing bloat:
-
-```bash
-npm test
-```
-
-### Test Suite Execution Output
-```
-✔ 1. GET /health returns status ok (221.09ms)
-✔ 2. GET / returns application info and endpoint manifest (15.4706ms)
-✔ 3. GET /products returns the 8 seeded Pakistani couture products (10.2409ms)
-✔ 4. GET /products?category=Unstitched filters catalog (8.354ms)
-✔ 5. GET /products/1 retrieves single product details with reviews (6.4731ms)
-✔ 6. POST /products/1/reviews adds a customer review (69.4069ms)
-✔ 7. POST /users/signup registers a new customer (7.4329ms)
-✔ 8. POST /users/signup rejects duplicate email with 409 Conflict (10.2484ms)
-✔ 9. POST /users/login logs in with valid credentials (8.0265ms)
-✔ 10. POST /users/login rejects incorrect password with 400 Bad Request (6.1642ms)
-✔ 11. GET /cart/1 returns empty cart initially (6.3809ms)
-✔ 12. POST /cart/1 adds product variant to shopping cart (9.8629ms)
-✔ 13. POST /cart/1/coupon applies promo code ETHNC10 (10% off) (6.9437ms)
-✔ 14. PATCH /cart/1 adjusts item quantity (4.8884ms)
-✔ 15. POST /orders creates order from user cart, deducts stock and clears cart (18.5498ms)
-✔ 16. GET /orders/1 retrieves order receipt (3.3409ms)
-✔ 17. PATCH /orders/1/status advances tracking status (4.509ms)
-✔ 18. DELETE /orders/1 cancels order and restores inventory (7.1902ms)
-ℹ tests 18 | pass 18 | fail 0 | cancelled 0 | skipped 0
-```
