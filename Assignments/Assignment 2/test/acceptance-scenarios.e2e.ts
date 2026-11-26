@@ -153,7 +153,7 @@ async function runAcceptanceTests() {
     // 1.5 Successful Logins for all roles
     const reqLogin = await request('/api/auth/login', {
       method: 'POST',
-      body: { email: 'ahmad@university.edu', password: 'Password1' },
+      body: { email: '242211@students.au.edu.pk', password: 'Password1' },
     });
     assert(reqLogin.status === 200 && !!reqLogin.body.data?.access_token, 'Requester login returns JWT token');
     const requesterToken = reqLogin.body.data.access_token;

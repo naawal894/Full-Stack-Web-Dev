@@ -23,9 +23,9 @@ export async function populateSeedData(store: IFixFlowStore, resetFirst: boolean
   // ==========================================
   // 1. Seed Users
   // ==========================================
-  const ahmad = store.createUser({
-    fullName: 'Ahmad Khan',
-    email: 'ahmad@university.edu',
+  const nawal = store.createUser({
+    fullName: 'Nawal Fateh',
+    email: '242211@students.au.edu.pk',
     passwordHash,
     role: Role.REQUESTER,
   });
@@ -108,7 +108,7 @@ export async function populateSeedData(store: IFixFlowStore, resetFirst: boolean
     room: 'Lab 3',
     priority: Priority.HIGH,
     status: RequestStatus.OPEN,
-    requesterId: ahmad.id,
+    requesterId: nawal.id,
     assignedTechnicianId: null,
     resolutionNote: null,
   });
@@ -117,7 +117,7 @@ export async function populateSeedData(store: IFixFlowStore, resetFirst: boolean
     requestId: req1.id,
     oldStatus: null,
     newStatus: RequestStatus.OPEN,
-    actorId: ahmad.id,
+    actorId: nawal.id,
     note: 'Request created',
     timestamp: new Date(Date.now() - 3600000 * 3),
   });
@@ -165,7 +165,7 @@ export async function populateSeedData(store: IFixFlowStore, resetFirst: boolean
     room: 'Corridor 3F',
     priority: Priority.LOW,
     status: RequestStatus.IN_PROGRESS,
-    requesterId: ahmad.id,
+    requesterId: nawal.id,
     assignedTechnicianId: ali.id,
     resolutionNote: null,
   });
@@ -174,7 +174,7 @@ export async function populateSeedData(store: IFixFlowStore, resetFirst: boolean
     requestId: req3.id,
     oldStatus: null,
     newStatus: RequestStatus.OPEN,
-    actorId: ahmad.id,
+    actorId: nawal.id,
     note: 'Request created',
     timestamp: new Date(Date.now() - 3600000 * 4),
   });

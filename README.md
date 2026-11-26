@@ -8,8 +8,7 @@ This repository serves as a centralized hub for storing and organizing all cours
 
 - **Lab Practicals**: Hands-on coding exercises and laboratory tasks.
 - **Assignments**: Coursework assignments and homework submissions.
-- **Quizzes**: Code snippets, preparation materials, and quiz solutions.
-- **Projects**: Full-stack web application projects.
+- **Quizzes**: Code snippets and quiz solutions.
 
 Each topic or activity is maintained in its own dedicated subdirectory containing its code, assets, and documentation.
 
@@ -41,6 +40,16 @@ Each topic or activity is maintained in its own dedicated subdirectory containin
 | **Lab 06** | Asynchronous JS & Promises | [`Lab Tasks/Lab 6`](./Lab%20Tasks/Lab%206) | `fetch`, `async/await`, concurrency with `Promise.all()` |
 | **Lab 07** | In-Memory & Persistent REST APIs | [`Lab Tasks/Lab 7`](./Lab%20Tasks/Lab%207) | REST APIs, JSON file persistence, atomic writes, CRUD |
 | **Lab 08** | NestJS E-Commerce Backend API | [`Lab Tasks/Lab 8`](./Lab%20Tasks/Lab%208) | NestJS, Modules, Controllers, Services, Dependency Injection |
+| **Lab 09** | Authentication & RBAC Authorization | [`Lab Tasks/Lab 9`](./Lab%20Tasks/Lab%209) | JWT Bearer Auth, Passport Strategy, Bcrypt Hashing, Role Guards, Ownership Protection |
+
+---
+
+## 📚 Assignments
+
+| Assignment | Title / Topic | Path | Key Concepts |
+| :--- | :--- | :--- | :--- |
+| **Assignment 01** | ConnecFriend Social Network UI | [`Assignments/Assignment 1`](./Assignments/Assignment%201) | HTML5, CSS3 Glassmorphism, Bootstrap 5, ES6+ & `localStorage` |
+| **Assignment 02** | FixFlow Campus Maintenance API | [`Assignments/Assignment 2`](./Assignments/Assignment%202) | NestJS, TypeScript, JWT Auth, RBAC, Custom DI Token (`FIXFLOW_STORE`), ValidationPipe, Middleware & Interceptor |
 
 ---
 

@@ -172,7 +172,6 @@ export class RequestsService {
   ): ServiceRequest & {
     assignedTechnician: { id: number; fullName: string; email: string } | null;
     history: StatusHistory[];
-    statusHistory: StatusHistory[];
   } {
     const request = this.store.findRequestById(id);
     if (!request) {
@@ -227,7 +226,6 @@ export class RequestsService {
       ...request,
       assignedTechnician,
       history,
-      statusHistory: history,
     };
   }
 

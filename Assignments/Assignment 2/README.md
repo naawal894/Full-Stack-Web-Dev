@@ -106,7 +106,7 @@ All pre-seeded demo accounts share the uniform password: `Password1`.
 
 | Role | Email | Name | Specialties / Details |
 |---|---|---|---|
-| **Requester** | `ahmad@university.edu` | Ahmad Khan | Student / Campus Requester (Owner of Request #1 and #3) |
+| **Requester** | `242211@students.au.edu.pk` | Nawal Fateh | Student / Campus Requester (Owner of Request #1 and #3) |
 | **Requester** | `sara@university.edu` | Sara Ahmed | Faculty / Campus Requester (Owner of Request #2) |
 | **Technician** | `ali@university.edu` | Ali Hassan | Trade Technician: **Electrical** (Cat 1), **Plumbing** (Cat 2) |
 | **Technician** | `usman@university.edu` | Usman Malik | Trade Technician: **IT Support** (Cat 3), **Furniture** (Cat 4) |
@@ -120,9 +120,9 @@ All pre-seeded demo accounts share the uniform password: `Password1`.
 4. **ID 4 — Furniture:** Furniture repair and replacement including desks, chairs, and fixtures.
 
 ### Pre-Seeded Requests
-- **Request #1:** `Broken projector in Lab 3` | Category: IT Support (3) | Status: `OPEN` | Requester: Ahmad (1) | Tech: `null`
+- **Request #1:** `Broken projector in Lab 3` | Category: IT Support (3) | Status: `OPEN` | Requester: Nawal (1) | Tech: `null`
 - **Request #2:** `Leaking faucet in washroom` | Category: Plumbing (2) | Status: `ASSIGNED` | Requester: Sara (2) | Tech: Ali (3)
-- **Request #3:** `Flickering lights in hallway` | Category: Electrical (1) | Status: `IN_PROGRESS` | Requester: Ahmad (1) | Tech: Ali (3)
+- **Request #3:** `Flickering lights in hallway` | Category: Electrical (1) | Status: `IN_PROGRESS` | Requester: Nawal (1) | Tech: Ali (3)
 
 ---
 
@@ -455,7 +455,7 @@ All endpoints return JSON responses enclosed in the uniform envelope:
 - **Request Body:**
   ```json
   {
-    "email": "ahmad@university.edu",
+    "email": "242211@students.au.edu.pk",
     "password": "Password1"
   }
   ```
@@ -467,8 +467,8 @@ All endpoints return JSON responses enclosed in the uniform envelope:
       "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
       "user": {
         "id": 1,
-        "fullName": "Ahmad Khan",
-        "email": "ahmad@university.edu",
+        "fullName": "Nawal Fateh",
+        "email": "242211@students.au.edu.pk",
         "role": "REQUESTER",
         "createdAt": "2026-11-19T14:00:00.000Z"
       }
@@ -719,8 +719,7 @@ All endpoints return JSON responses enclosed in the uniform envelope:
           "note": "Assigned to technician 3",
           "timestamp": "2026-11-19T13:00:00.000Z"
         }
-      ],
-      "statusHistory": [ ... ]
+      ]
     },
     "requestId": "81f7baec-89b1-4f11-829e-bb91ae4e3f33"
   }
@@ -1062,22 +1061,15 @@ All endpoints return JSON responses enclosed in the uniform envelope:
 
 ---
 
-## 10. Postman Test Suite
+## 10. Postman Test Results & Evidence
 
-FixFlow includes an exhaustive Postman Collection file located at:
+FixFlow includes the exported Newman / Postman collection run report and screenshots under `Results/`:
 ```
-Assignments/Assignment 2/fixflow.postman_collection.json
+Assignments/Assignment 2/Results/postman-run-report.json
+Assignments/Assignment 2/Results/*.png
 ```
 
-### Collection Setup:
-1. Import `fixflow.postman_collection.json` into Postman (v2.1 format).
-2. The collection defines pre-configured collection variables:
-   - `baseUrl`: Defaults to `http://localhost:3000`
-   - `requesterToken`: Populated automatically via login tests
-   - `technicianToken`: Populated automatically via login tests
-   - `dispatcherToken`: Populated automatically via login tests
-3. Run the **Auth** folder first to seed the active tokens into collection variables.
-4. Execute individual folders or the entire collection using the Postman Collection Runner.
+The report and screenshots capture the executed request and response history across all 17 API routes (plus 401, 403, and 409 error scenarios) with `20 / 20` assertions passing.
 
 ---
 
