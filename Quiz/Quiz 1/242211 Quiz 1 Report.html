@@ -6,7 +6,7 @@
   <style>
     @page {
       size: A4;
-      margin: 25.4mm 25.4mm;
+      margin: 16mm 16mm;
     }
 
     * {
@@ -16,7 +16,7 @@
     body {
       margin: 0 auto;
       max-width: 210mm;
-      padding: 25.4mm;
+      padding: 16mm;
       font-family: Calibri, "Segoe UI", Arial, sans-serif;
       font-size: 11pt;
       line-height: 1.45;
@@ -24,10 +24,22 @@
       background: #fff;
     }
 
+    .page-frame {
+      display: none;
+    }
+
     @media print {
       body {
         max-width: none;
-        padding: 0;
+        padding: 9mm 10mm;
+      }
+
+      .page-frame {
+        display: block;
+        position: fixed;
+        inset: 0;
+        border: 3px double #000;
+        pointer-events: none;
       }
     }
 
@@ -41,7 +53,13 @@
       text-align: center;
       page-break-after: always;
       break-after: page;
-      padding: 12mm 0;
+      padding: 16mm 10mm;
+    }
+
+    .uni-header {
+      width: 85%;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 10px;
     }
 
     .uni-header h1 {
@@ -57,7 +75,7 @@
     }
 
     .cover-title {
-      margin: 20mm 0;
+      margin: 18mm 0;
     }
 
     .cover-title h2 {
@@ -101,7 +119,9 @@
     .report-body h2 {
       font-size: 13pt;
       font-weight: bold;
-      margin: 16px 0 6px;
+      margin: 16px 0 8px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #000;
       page-break-after: avoid;
       break-after: avoid;
     }
@@ -166,6 +186,7 @@
   </style>
 </head>
 <body>
+  <div class="page-frame" aria-hidden="true"></div>
 
   <!-- COVER PAGE -->
   <section class="cover-page">
