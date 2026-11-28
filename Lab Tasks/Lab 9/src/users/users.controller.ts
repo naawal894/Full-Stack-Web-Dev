@@ -6,18 +6,20 @@ import {
   Delete,
   Param,
   Body,
-  UseGuards,
-  ForbiddenException,
   Inject,
   forwardRef,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { AuthService } from '../auth/auth.service';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../common/guards/roles.guard';
+import { Public } from '../common/decorators/public.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
+import { CheckOwnership } from '../common/decorators/ownership.decorator';
 import { CurrentUser, AuthUser } from '../common/decorators/current-user.decorator';
 import { Role } from '../common/constants';
+import { RegisterDto } from '../auth/dto/register.dto';
+import { LoginDto } from '../auth/dto/login.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Controller('users')
 export class UsersController {
@@ -28,59 +30,46 @@ export class UsersController {
   ) {}
 
   @Get()
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   findAll() {
     return this.usersService.findAll();
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard)
-  findOne(@Param('id') id: string, @CurrentUser() currentUser: AuthUser) {
-    const targetId = Number(id);
-    if (currentUser.role !== Role.ADMIN && currentUser.userId !== targetId) {
-      throw new ForbiddenException(
-        'Access denied: You can only view your own user profile',
-      );
-    }
-    return this.usersService.findOne(targetId);
+  @CheckOwnership('id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.findOne(id);
   }
 
   @Post('signup')
-  signup(@Body() body: any) {
-    return this.authService.register(body);
+  @Public()
+  signup(@Body() registerDto: RegisterDto) {
+    return this.authService.register(registerDto);
   }
 
   @Post('login')
-  login(@Body() body: any) {
-    return this.authService.login(body);
+  @Public()
+  login(@Body() loginDto: LoginDto) {
+    return this.authService.login(loginDto);
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard)
+  @CheckOwnership('id')
   update(
-    @Param('id') id: string,
-    @Body() body: any,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateUserDto: UpdateUserDto,
     @CurrentUser() currentUser: AuthUser,
   ) {
-    const targetId = Number(id);
-    if (currentUser.role !== Role.ADMIN && currentUser.userId !== targetId) {
-      throw new ForbiddenException(
-        'Access denied: You can only update your own user profile',
-      );
+    if (updateUserDto.role && currentUser.role !== Role.ADMIN) {
+      delete updateUserDto.role;
     }
 
-    if (body.role && currentUser.role !== Role.ADMIN) {
-      delete body.role;
-    }
-
-    return this.usersService.update(targetId, body);
+    return this.usersService.update(id, updateUserDto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(Number(id));
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.remove(id);
   }
 }

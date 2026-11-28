@@ -8,8 +8,10 @@ async function bootstrap() {
   const port = process.env.PORT || 3009;
   await app.listen(port);
   console.log(`====================================================`);
-  console.log(` ETHNC E-Commerce NestJS Backend (Lab 9 - Auth & RBAC)`);
+  console.log(` ETHNC E-Commerce NestJS Backend (Lab 9 - Full Pipeline)`);
+  console.log(` Pipeline: Middleware -> Guards -> Interceptors -> Pipes -> Handler -> Filter`);
   console.log(` Server is running on: http://localhost:${port}`);
+  console.log(` Pipeline trace:       http://localhost:${port}/pipeline`);
   console.log(` Health check:         http://localhost:${port}/health`);
   console.log(` Auth endpoints:       http://localhost:${port}/auth`);
   console.log(` Products (Public):    http://localhost:${port}/products`);

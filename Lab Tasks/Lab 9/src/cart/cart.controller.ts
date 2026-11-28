@@ -6,26 +6,18 @@ import {
   Delete,
   Param,
   Body,
-  UseGuards,
-  ForbiddenException,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CartService } from './cart.service';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser, AuthUser } from '../common/decorators/current-user.decorator';
-import { Role } from '../common/constants';
+import { CheckOwnership } from '../common/decorators/ownership.decorator';
+import { AddCartItemDto } from './dto/add-cart-item.dto';
+import { UpdateCartItemDto } from './dto/update-cart-item.dto';
+import { ApplyCouponDto } from './dto/apply-coupon.dto';
 
 @Controller('cart')
-@UseGuards(JwtAuthGuard)
 export class CartController {
   constructor(private readonly cartService: CartService) {}
-
-  private checkCartAccess(currentUser: AuthUser, targetUserId: number) {
-    if (currentUser.role !== Role.ADMIN && currentUser.userId !== targetUserId) {
-      throw new ForbiddenException(
-        `Access denied: You can only manage your own cart (User ID: ${currentUser.userId}, requested cart: ${targetUserId})`,
-      );
-    }
-  }
 
   // Convenience endpoints using authenticated user's ID
   @Get()
@@ -34,13 +26,19 @@ export class CartController {
   }
 
   @Post()
-  addItemToMyCart(@CurrentUser() currentUser: AuthUser, @Body() body: any) {
-    return this.cartService.addItem(currentUser.userId, body);
+  addItemToMyCart(
+    @CurrentUser() currentUser: AuthUser,
+    @Body() addCartItemDto: AddCartItemDto,
+  ) {
+    return this.cartService.addItem(currentUser.userId, addCartItemDto);
   }
 
   @Patch()
-  updateItemInMyCart(@CurrentUser() currentUser: AuthUser, @Body() body: any) {
-    return this.cartService.updateItem(currentUser.userId, body);
+  updateItemInMyCart(
+    @CurrentUser() currentUser: AuthUser,
+    @Body() updateCartItemDto: UpdateCartItemDto,
+  ) {
+    return this.cartService.updateItem(currentUser.userId, updateCartItemDto);
   }
 
   @Delete('clear')
@@ -48,68 +46,52 @@ export class CartController {
     return this.cartService.clearCart(currentUser.userId);
   }
 
-  // Lab 8 REST endpoints with strict authorization ownership checks
+  // REST endpoints with OwnershipGuard authorization checks
   @Get(':userId')
-  getCart(
-    @Param('userId') userId: string,
-    @CurrentUser() currentUser: AuthUser,
-  ) {
-    const targetId = Number(userId);
-    this.checkCartAccess(currentUser, targetId);
-    return this.cartService.getCart(targetId);
+  @CheckOwnership('userId')
+  getCart(@Param('userId', ParseIntPipe) userId: number) {
+    return this.cartService.getCart(userId);
   }
 
   @Post(':userId')
+  @CheckOwnership('userId')
   addItem(
-    @Param('userId') userId: string,
-    @Body() body: any,
-    @CurrentUser() currentUser: AuthUser,
+    @Param('userId', ParseIntPipe) userId: number,
+    @Body() addCartItemDto: AddCartItemDto,
   ) {
-    const targetId = Number(userId);
-    this.checkCartAccess(currentUser, targetId);
-    return this.cartService.addItem(targetId, body);
+    return this.cartService.addItem(userId, addCartItemDto);
   }
 
   @Patch(':userId')
+  @CheckOwnership('userId')
   updateItem(
-    @Param('userId') userId: string,
-    @Body() body: any,
-    @CurrentUser() currentUser: AuthUser,
+    @Param('userId', ParseIntPipe) userId: number,
+    @Body() updateCartItemDto: UpdateCartItemDto,
   ) {
-    const targetId = Number(userId);
-    this.checkCartAccess(currentUser, targetId);
-    return this.cartService.updateItem(targetId, body);
+    return this.cartService.updateItem(userId, updateCartItemDto);
   }
 
   @Delete(':userId/item/:productId')
+  @CheckOwnership('userId')
   removeItem(
-    @Param('userId') userId: string,
-    @Param('productId') productId: string,
-    @CurrentUser() currentUser: AuthUser,
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('productId', ParseIntPipe) productId: number,
   ) {
-    const targetId = Number(userId);
-    this.checkCartAccess(currentUser, targetId);
-    return this.cartService.removeItem(targetId, Number(productId));
+    return this.cartService.removeItem(userId, productId);
   }
 
   @Post(':userId/coupon')
+  @CheckOwnership('userId')
   applyCoupon(
-    @Param('userId') userId: string,
-    @Body() body: any,
-    @CurrentUser() currentUser: AuthUser,
+    @Param('userId', ParseIntPipe) userId: number,
+    @Body() applyCouponDto: ApplyCouponDto,
   ) {
-    const targetId = Number(userId);
-    this.checkCartAccess(currentUser, targetId);
-    return this.cartService.applyCoupon(targetId, body.code);
+    return this.cartService.applyCoupon(userId, applyCouponDto.code);
   }
 
   @Delete(':userId/clear')
-  clearCart(
-    @Param('userId') userId: string,
-    @CurrentUser() currentUser: AuthUser,
-  ) {
-    const targetId = Number(userId);
-    this.checkCartAccess(currentUser, targetId);
-    return this.cartService.clearCart(targetId);
+  @CheckOwnership('userId')
+  clearCart(@Param('userId', ParseIntPipe) userId: number) {
+    return this.cartService.clearCart(userId);
   }
 }

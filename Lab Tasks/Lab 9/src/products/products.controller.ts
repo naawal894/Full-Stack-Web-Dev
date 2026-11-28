@@ -7,61 +7,65 @@ import {
   Param,
   Body,
   Query,
-  UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../common/guards/roles.guard';
+import { Public } from '../common/decorators/public.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser, AuthUser } from '../common/decorators/current-user.decorator';
 import { Role } from '../common/constants';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { CreateReviewDto } from './dto/create-review.dto';
 
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Get()
+  @Public()
   findAll(@Query('category') category?: string) {
     return this.productsService.findAll(category);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.productsService.findOne(Number(id));
+  @Public()
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.findOne(id);
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  create(@Body() body: any) {
-    return this.productsService.create(body);
+  create(@Body() createProductDto: CreateProductDto) {
+    return this.productsService.create(createProductDto);
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  update(@Param('id') id: string, @Body() body: any) {
-    return this.productsService.update(Number(id), body);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProductDto: UpdateProductDto,
+  ) {
+    return this.productsService.update(id, updateProductDto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  remove(@Param('id') id: string) {
-    return this.productsService.remove(Number(id));
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.remove(id);
   }
 
   @Post(':id/reviews')
-  @UseGuards(JwtAuthGuard)
   addReview(
-    @Param('id') id: string,
-    @Body() body: any,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() createReviewDto: CreateReviewDto,
     @CurrentUser() currentUser: AuthUser,
   ) {
     const reviewData = {
-      ...body,
-      reviewerName: body.reviewerName || currentUser.name || currentUser.email,
+      ...createReviewDto,
+      reviewerName:
+        createReviewDto.reviewerName || currentUser.name || currentUser.email,
     };
-    return this.productsService.addReview(Number(id), reviewData);
+    return this.productsService.addReview(id, reviewData);
   }
 }

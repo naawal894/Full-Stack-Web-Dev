@@ -6,25 +6,27 @@ import {
   Delete,
   Param,
   Body,
-  UseGuards,
   ForbiddenException,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { CheckOwnership } from '../common/decorators/ownership.decorator';
 import { CurrentUser, AuthUser } from '../common/decorators/current-user.decorator';
 import { Role } from '../common/constants';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 
 @Controller('orders')
-@UseGuards(JwtAuthGuard)
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  createOrder(@Body() body: any, @CurrentUser() currentUser: AuthUser) {
-    // If userId is supplied in body, verify ownership unless admin
-    const targetUserId = body.userId ? Number(body.userId) : currentUser.userId;
+  createOrder(
+    @Body() createOrderDto: CreateOrderDto,
+    @CurrentUser() currentUser: AuthUser,
+  ) {
+    const targetUserId = createOrderDto.userId ?? currentUser.userId;
     if (currentUser.role !== Role.ADMIN && targetUserId !== currentUser.userId) {
       throw new ForbiddenException(
         `Access denied: You cannot place an order for another user (Your ID: ${currentUser.userId}, Target ID: ${targetUserId})`,
@@ -32,14 +34,18 @@ export class OrdersController {
     }
 
     return this.ordersService.createOrder({
-      ...body,
+      shippingAddress: {
+        ...createOrderDto.shippingAddress,
+        phone: createOrderDto.shippingAddress.phone || '',
+        province: createOrderDto.shippingAddress.province || 'Federal Capital',
+      },
+      paymentMethod: createOrderDto.paymentMethod,
       userId: targetUserId,
     });
   }
 
   @Get()
   findAll(@CurrentUser() currentUser: AuthUser) {
-    // Admins see all orders; customers see only their own orders
     if (currentUser.role === Role.ADMIN) {
       return this.ordersService.findAll();
     }
@@ -52,22 +58,17 @@ export class OrdersController {
   }
 
   @Get('user/:userId')
-  findByUser(
-    @Param('userId') userId: string,
-    @CurrentUser() currentUser: AuthUser,
-  ) {
-    const targetId = Number(userId);
-    if (currentUser.role !== Role.ADMIN && currentUser.userId !== targetId) {
-      throw new ForbiddenException(
-        'Access denied: You can only view your own order history',
-      );
-    }
-    return this.ordersService.findByUser(targetId);
+  @CheckOwnership('userId')
+  findByUser(@Param('userId', ParseIntPipe) userId: number) {
+    return this.ordersService.findByUser(userId);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string, @CurrentUser() currentUser: AuthUser) {
-    const order = this.ordersService.findOne(Number(id));
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() currentUser: AuthUser,
+  ) {
+    const order = this.ordersService.findOne(id);
     if (currentUser.role !== Role.ADMIN && order.userId !== currentUser.userId) {
       throw new ForbiddenException(
         'Access denied: You do not have permission to view this order',
@@ -77,20 +78,25 @@ export class OrdersController {
   }
 
   @Patch(':id/status')
-  @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)
-  updateStatus(@Param('id') id: string, @Body('status') status: string) {
-    return this.ordersService.updateStatus(Number(id), status);
+  updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateOrderStatusDto: UpdateOrderStatusDto,
+  ) {
+    return this.ordersService.updateStatus(id, updateOrderStatusDto.status);
   }
 
   @Delete(':id')
-  cancelOrder(@Param('id') id: string, @CurrentUser() currentUser: AuthUser) {
-    const order = this.ordersService.findOne(Number(id));
+  cancelOrder(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() currentUser: AuthUser,
+  ) {
+    const order = this.ordersService.findOne(id);
     if (currentUser.role !== Role.ADMIN && order.userId !== currentUser.userId) {
       throw new ForbiddenException(
         'Access denied: You can only cancel your own orders',
       );
     }
-    return this.ordersService.cancelOrder(Number(id));
+    return this.ordersService.cancelOrder(id);
   }
 }

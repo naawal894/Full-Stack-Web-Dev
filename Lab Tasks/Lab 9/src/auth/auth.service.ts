@@ -24,7 +24,7 @@ export class AuthService {
       throw new BadRequestException('Name, email, and password are required');
     }
 
-    const role = dto.role === Role.ADMIN ? Role.ADMIN : Role.CUSTOMER;
+    const role = Role.CUSTOMER;
 
     const user = await this.usersService.create({
       name: dto.name,

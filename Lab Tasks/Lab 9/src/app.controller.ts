@@ -1,8 +1,12 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Req } from '@nestjs/common';
+import { Public } from './common/decorators/public.decorator';
+import { CurrentUser, AuthUser } from './common/decorators/current-user.decorator';
+import { PipelineRequest } from './common/middleware/request-context.middleware';
 
 @Controller()
 export class AppController {
   @Get()
+  @Public()
   getRoot() {
     return {
       name: 'ETHNC E-Commerce Store REST API (Lab 9)',
@@ -13,12 +17,18 @@ export class AppController {
       rollNumber: '242211',
       university: 'Air University, Islamabad',
       features: [
-        'JWT Authentication (Bearer Tokens)',
+        'NestJS Request Lifecycle Pipeline (Middleware -> Guards -> Interceptors -> Pipes -> Handler -> Filter)',
+        'JWT Authentication (Bearer Tokens via JwtAuthGuard & JwtStrategy)',
         'Bcrypt Password Hashing (10 rounds)',
-        'Role-Based Access Control (Admin & Customer)',
-        'Resource Ownership Protection (Carts, Orders, Profiles)',
+        'Role-Based Access Control (RolesGuard: Admin & Customer)',
+        'Resource Ownership Protection (OwnershipGuard & Controller Checks)',
+        'Class-Validator DTO Validation & ParseIntPipe Transformation',
       ],
       endpoints: {
+        pipeline: {
+          publicTrace: 'GET /pipeline (Public)',
+          authenticatedTrace: 'GET /pipeline/auth (Bearer Auth)',
+        },
         auth: {
           register: 'POST /auth/register',
           login: 'POST /auth/login',
@@ -73,7 +83,31 @@ export class AppController {
   }
 
   @Get('health')
+  @Public()
   getHealth() {
     return { status: 'ok', timestamp: new Date().toISOString() };
+  }
+
+  @Get('pipeline')
+  @Public()
+  getPublicPipeline(@Req() req: PipelineRequest) {
+    return {
+      flow: 'Incoming Request -> Middleware -> Guards -> Interceptors (Pre) -> Pipes -> Controller -> Interceptors (Post) -> Outgoing Response (or ExceptionFilter on error)',
+      requestId: req.requestId,
+      executedStagesBeforeResponse: req.pipelineTrace || [],
+    };
+  }
+
+  @Get('pipeline/auth')
+  getAuthenticatedPipeline(
+    @Req() req: PipelineRequest,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return {
+      flow: 'Incoming Request -> Middleware -> JwtAuthGuard -> RolesGuard -> Interceptors (Pre) -> Pipes -> Controller -> Interceptors (Post) -> Outgoing Response',
+      requestId: req.requestId,
+      authenticatedUser: user,
+      executedStagesBeforeResponse: req.pipelineTrace || [],
+    };
   }
 }

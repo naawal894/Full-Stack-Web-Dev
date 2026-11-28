@@ -14,16 +14,35 @@
 
 In **Lab 8**, the backend REST API for the **ETHNC E-Commerce Store** was constructed under strict initial constraints (*NO Guards, NO Middleware, NO Auth*).
 
-In **Lab 9**, we upgrade the architecture by introducing production-grade **Authentication** and **Authorization**:
-1. **Authentication (Auth)**:
-   - Industry-standard **JWT (JSON Web Token)** Bearer token authentication via `@nestjs/jwt` and `@nestjs/passport`.
+In **Lab 9**, we upgrade the architecture to the **full NestJS Request Lifecycle Pipeline** with production-grade **Middleware, Guards (Authentication & Authorization), Interceptors, Validation Pipes (DTOs), and Exception Filters**:
+1. **Middleware (`RequestContextMiddleware`)**:
+   - Executes first on every incoming request (`forRoutes('*')`).
+   - Attaches/preserves `X-Request-Id`, records request start timestamps, normalizes Authorization headers, and initializes the request pipeline trace.
+2. **Authentication & Authorization Guards (`JwtAuthGuard`, `RolesGuard`, `OwnershipGuard`)**:
+   - **JWT Bearer Token Authentication** via `@nestjs/jwt`, `@nestjs/passport`, and `JwtAuthGuard` (with `@Public()` opt-out for open endpoints).
    - **Bcrypt password hashing** with 10 salt rounds (no plain-text passwords ever stored or returned).
-   - Dynamic user registration (`POST /auth/register`), login credential verification (`POST /auth/login`), and authenticated profile inspection (`GET /auth/profile`).
-2. **Authorization (RBAC & Resource Ownership)**:
-   - **Role-Based Access Control**: Strict segregation between `admin` and `customer` roles using custom `@Roles()` decorator and `RolesGuard`.
-   - **Catalog Guarding**: Public browsing (`GET /products`), but catalog modification (`POST`, `PATCH`, `DELETE`) is locked strictly to `admin`.
-   - **Resource Ownership Isolation**: Customers can only view, mutate, or checkout their own shopping carts and order receipts. Cross-tenant tampering is strictly denied (`403 Forbidden`).
-   - **Order Lifecycle Permissions**: Only `admin` can advance order fulfillment status (`Confirmed` -> `Shipped` -> `Delivered`). Customers can cancel their own orders, immediately triggering automatic inventory restoration.
+   - **Role-Based Access Control (`RolesGuard`)**: Strict segregation between `admin` and `customer` roles via `@Roles()`.
+   - **Resource Ownership Isolation (`OwnershipGuard` + `@CheckOwnership()`)**: Customers can only view, mutate, or checkout their own profiles, shopping carts, and order receipts (`403 Forbidden` on cross-tenant access).
+3. **Interceptors (`LoggingInterceptor`, `ResponseTransformInterceptor`)**:
+   - Pre-controller & post-controller execution hooks.
+   - Measures latency (`X-Response-Time`), attaches `X-Pipeline-Trace` and `X-Auth-Status` headers, logs requests, and strips any `password` properties defensively from responses.
+4. **Pipes & DTO Validation (`PipelineValidationPipe`, `ParseIntPipe`, `class-validator`)**:
+   - Global `ValidationPipe` (`whitelist: true`, `forbidNonWhitelisted: true`, `transform: true`) validating class-based DTOs across `auth`, `products`, `cart`, `orders`, and `users`.
+   - `ParseIntPipe` on all numeric route parameters (`:id`, `:userId`, `:productId`).
+5. **Exception Filter (`AllExceptionsFilter`)**:
+   - Unified error response envelope (`statusCode`, `error`, `message`, `path`, `method`, `requestId`, `timestamp`) across all pipeline stages.
+
+```
+Incoming Request
+  └─▶ 1. Middleware (RequestContextMiddleware)
+        └─▶ 2. Guards (JwtAuthGuard -> RolesGuard -> OwnershipGuard)
+              └─▶ 3. Interceptors [Pre] (LoggingInterceptor -> ResponseTransformInterceptor)
+                    └─▶ 4. Pipes (PipelineValidationPipe + ParseIntPipe)
+                          └─▶ 5. Controller Route Handler -> Service
+                    └─▶ 6. Interceptors [Post] (Headers, Sanitization, Timing)
+              └─▶ 7. Exception Filter (AllExceptionsFilter on thrown errors)
+        └─▶ Outgoing Response
+```
 
 ---
 
