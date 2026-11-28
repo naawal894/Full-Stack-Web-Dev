@@ -24,9 +24,8 @@ Open `dist/index.html` directly in a browser via `file:///` (tested offline with
 
 ## 2. Short Git Commit Log
 
-Recent repository history prior to the Quiz 1 changes:
-
 ```text
+48b5952 feat(quiz-1): complete Echo Atlas exhibit, tests, captures, and notes
 77eec2b Lab Task 9
 71a3e9b chore(assignment-2): finalize FixFlow API, test evidence, and root README
 b72c553 feat: initialize FixFlow campus maintenance backend with NestJS and comprehensive RBAC modules
