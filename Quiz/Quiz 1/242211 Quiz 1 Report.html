@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quiz 1 Report — Echo Atlas (242211)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0 auto;
+      max-width: 210mm;
+      padding: 12mm 14mm;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 10pt;
+      line-height: 1.45;
+      color: #111;
+      background: #fff;
+    }
+
+    @media print {
+      body {
+        max-width: none;
+        padding: 0;
+      }
+    }
+
+    header {
+      border-bottom: 2px solid #111;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kicker {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #444;
+      margin: 0 0 2px;
+    }
+
+    h1 {
+      font-size: 16pt;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 10pt;
+      color: #333;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 11.5pt;
+      margin: 14px 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #bbb;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 7px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+      font-size: 9pt;
+    }
+
+    th, td {
+      border: 1px solid #999;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f2f2f2;
+      font-weight: 600;
+    }
+
+    tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.6pt;
+      background: #f4f4f4;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    ul {
+      margin: 4px 0 8px;
+      padding-left: 18px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    .meta-grid td:first-child,
+    .meta-grid td:nth-child(3) {
+      font-weight: 600;
+      width: 18%;
+      background: #f7f7f7;
+    }
+
+    .meta-grid td:nth-child(2),
+    .meta-grid td:nth-child(4) {
+      width: 32%;
+    }
+
+    .box {
+      border: 1px solid #888;
+      background: #fafafa;
+      padding: 7px 10px;
+      margin: 8px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    footer {
+      margin-top: 14px;
+      padding-top: 6px;
+      border-top: 1px solid #ccc;
+      font-size: 8.5pt;
+      color: #444;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="kicker">Air University, Islamabad Campus &bull; Fall 2026 (Session 2026–2027)</p>
+    <h1>CS-301L Full Stack Web Development Lab — Quiz 1 Report</h1>
+    <p class="subtitle">Echo Atlas: The Listening Room at Closing Time (CLO-1 / GA-4)</p>
+  </header>
+
+  <table class="meta-grid">
+    <tr>
+      <td>Student Name</td>
+      <td>Nawal Fateh</td>
+      <td>Roll Number</td>
+      <td>242211</td>
+    </tr>
+    <tr>
+      <td>Course</td>
+      <td>Full Stack Web Development Lab (CS-301L)</td>
+      <td>Section</td>
+      <td>Section B</td>
+    </tr>
+    <tr>
+      <td>Instructor</td>
+      <td>Obaid Ullah Khan</td>
+      <td>Institution</td>
+      <td>Air University, Islamabad</td>
+    </tr>
+  </table>
+
+  <h2>1. Executive Summary</h2>
+  <p>
+    The inherited <strong>Echo Atlas</strong> starter built a static, offline-ready HTML page from a JSON archive using Node.js ES modules and a local Bootstrap grid. Thorough inspection and independent testing revealed seven defects across edition resolution, span merging, interval formatting, responsive breakpoints, and CSS wrapping/print handling, as well as the unimplemented cross-track reading sheet (<code>transcript(tracks)</code>). All defects were resolved, missing features and responsive/print safeguards were implemented, and correctness was verified using an independent tick-by-tick oracle, invariant tests, sparse 1-billion-tick execution, and headless Chrome checks with scripting disabled.
+  </p>
+
+  <h2>2. Errors Found and Corrected in the Starter System</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 17%;">File &amp; Area</th>
+        <th style="width: 38%;">Error Found in Starter</th>
+        <th style="width: 45%;">Correction &amp; Why It Matters</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>src/edition.js</code><br><code>selectRecords</code></td>
+        <td>Selected records per key using <code>row.published &gt;= before.published</code>, picking the wrong record when revisions arrived out of order or shared a publication number.</td>
+        <td>Changed selection to compare revision numbers: <code>!before || row.rev &gt; before.rev</code> among records with <code>row.published &lt;= edition</code>, then filtered <code>action === 'SHOW'</code>.</td>
+      </tr>
+      <tr>
+        <td><code>src/edition.js</code><br><code>segmentAt</code></td>
+        <td>Checked <code>cue.start &lt;= start &amp;&amp; start &lt;= cue.end</code>, treating half-open cue intervals <code>[start, end)</code> as closed at <code>end</code>.</td>
+        <td>Corrected condition to <code>cue.start &lt;= start &amp;&amp; start &lt; cue.end</code> so cues strictly exclude their end tick.</td>
+      </tr>
+      <tr>
+        <td><code>src/edition.js</code><br><code>compareCues</code></td>
+        <td>Sorted ties using <code>b.rev - a.rev</code> and <code>a.key.localeCompare(b.key)</code> instead of the specification's precedence rules.</td>
+        <td>Replaced with deterministic comparator: highest <code>priority</code>, then greatest <code>published</code>, then smallest ASCII lexicographic key (<code>a.key &lt; b.key ? -1 : 1</code>).</td>
+      </tr>
+      <tr>
+        <td><code>src/edition.js</code><br><code>makeTrack</code></td>
+        <td>Merged neighbouring spans when <code>previous.text === next.text</code>, erasing cue boundaries between distinct speakers/cues with identical text (e.g., <code>M1</code> &amp; <code>M2</code> both <code>"Station bell"</code>).</td>
+        <td>Changed merge condition to <code>previous.key === next.key</code> so provenance is preserved per key while consecutive gaps (<code>key === null</code>) still coalesce.</td>
+      </tr>
+      <tr>
+        <td><code>src/page.js</code><br>Span formatting</td>
+        <td>Rendered intervals with an en-dash (<code>4–9</code>) instead of half-open brackets, and omitted explicit silent <code>Gap</code> markup separation.</td>
+        <td>Updated span markup to <code>[start, end)</code>, <code>&lt;strong&gt;Gap&lt;/strong&gt;</code> for silent spans, and <code>escape()</code> for literal <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, quotes.</td>
+      </tr>
+      <tr>
+        <td><code>src/page.js</code><br>Responsive grid</td>
+        <td>Used <code>col-12 col-md-6</code> on track articles, showing only 2 tracks per row at <code>1200px</code> instead of 3.</td>
+        <td>Added <code>col-xl-4</code> (<code>col-12 col-md-6 col-xl-4</code>) so tracks render 1/row at <code>375px</code>, 2/row at <code>768px</code>, and 3/row at <code>1200px</code> in declared order.</td>
+      </tr>
+      <tr>
+        <td><code>src/page.css</code><br>Wrapping, focus &amp; print</td>
+        <td>Lacked long-token wrapping inside flex columns and <code>&lt;pre&gt;</code>, section focus targets, and monochrome print rules.</td>
+        <td>Added <code>min-width: 0</code>, <code>overflow-wrap: anywhere</code>, <code>white-space: pre-wrap</code> on <code>.reading-sheet</code>, <code>tabindex="-1"</code> on sections, <code>3px solid #000</code> focus outlines, and <code>@media print</code> styles.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Functionalities Implemented Beyond Provided Starter</h2>
+  <ul>
+    <li><strong>Guide's Reading Sheet (<code>src/transcript.js</code> — <code>transcript(tracks)</code>)</strong>: Implemented the unfinished cross-track timeline builder. It collects sorted boundary ticks across all tracks, sweeps track spans in declared order in linear pointer time, formats audible tracks as <code>Track=Text</code> separated by <code> | </code> (or <code>SILENCE</code> when all tracks are in a gap), merges consecutive intervals whose complete reading matches even when source keys differ, and ends with one trailing newline matching <code>dist/reading.txt</code> and the HTML <code>&lt;pre&gt;</code> block.</li>
+    <li><strong>Coordinate-Compressed Sparse Window Support</strong>: Both <code>compose(archive)</code> and <code>transcript(tracks)</code> operate strictly on clipped cue endpoints rather than iterating ticks, allowing a <code>1,000,000,000</code>-tick archive with 40 records to complete in ~2–3 ms without memory proportional to window length.</li>
+    <li><strong>Independent Tick-by-Tick Oracle &amp; Property Test Suite (<code>test/echo-atlas.test.js</code>)</strong>: Added an independent raw-input tick-by-tick checker (for windows &le; 40 ticks) executed against <strong>150 deterministic seeded archives</strong> (printing the failing seed and archive on mismatch), record-reordering and exact-duplicate invariance tests, split-window normalization tests, a 1-billion-tick sparse test, a 3-cutoff hand-trace verification test, and an HTML/sheet parity test.</li>
+    <li><strong>New Fixtures &amp; Technical Documentation</strong>: Created <code>fixtures/hand-trace.json</code> (2 tracks, 3 publication cutoffs demonstrating the tick-8 boundary preserved for cue keys in <code>EA-17</code> and merged in <code>EA-31</code>), <code>fixtures/exhibit-demo.json</code> (5 tracks with <code>&lt;</code>, <code>&amp;</code>, matching captions, and a 92-character unbroken token), and <code>NOTES.md</code> with hand-derived tables, Git log, and a counterexample analysis.</li>
+    <li><strong>Responsive, Keyboard &amp; Print Verification Captures (<code>captures/</code>)</strong>: Captured headless Chrome verification screenshots (JavaScript disabled) at <code>375px</code>, <code>768px</code>, and <code>1200px</code>, keyboard <code>Tab</code> focus capture, and monochrome <code>print-preview.pdf</code>.</li>
+  </ul>
+
+  <h2>4. Verification Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 28%;">Check</th>
+        <th style="width: 34%;">Command / Method</th>
+        <th style="width: 38%;">Observed Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Executable Test Suite</td>
+        <td><code>npm test</code> (Node.js <code>v24.20.0</code>)</td>
+        <td><strong>8/8 tests passed</strong> (including 150-seed oracle, invariants, 1B-tick sparse test, and 3-cutoff hand trace).</td>
+      </tr>
+      <tr>
+        <td>Offline &amp; Responsive Layout</td>
+        <td>Headless Chrome CDP, JS disabled, <code>fixtures/exhibit-demo.json</code></td>
+        <td>1 col @ <code>375px</code>, 2 cols @ <code>768px</code>, 3 cols @ <code>1200px</code>; <code>scrollWidth === clientWidth</code> (zero overflow); long unbroken token wrapped cleanly.</td>
+      </tr>
+      <tr>
+        <td>Keyboard &amp; Print Access</td>
+        <td>CDP <code>Tab</code>/<code>Enter</code> + <code>Emulation.setEmulatedMedia('print')</code></td>
+        <td>Visible <code>3px solid #000</code> focus ring on <code>#edition</code> &amp; <code>#sheet</code> links; monochrome black-on-white print PDF with wrapped reading sheet.</td>
+      </tr>
+      <tr>
+        <td>Sheet &amp; HTML Parity</td>
+        <td>DOM <code>.reading-sheet.textContent === dist/reading.txt</code></td>
+        <td>Exact character-for-character match (<code>true</code>) with literal <code>&lt;</code> and <code>&amp;</code> displayed on screen.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <div class="box-title">Key Distinction: Cue Provenance vs. Guide Sheet Merging</div>
+    In <code>fixtures/hand-trace.json</code> (edition 3), <code>Ambient</code> transitions from key <code>A1</code> (<code>[4, 8)</code>) to <code>A2</code> (<code>[8, 12)</code>), both displaying <code>"Footsteps"</code>, while <code>Voice</code> is silent on <code>[6, 10)</code>. The track panel keeps <code>[4, 8) A1</code> and <code>[8, 12) A2</code> separate so visitors can inspect provenance (<code>EA-17</code>), whereas <code>transcript()</code> merges <code>[6, 8)</code> and <code>[8, 10)</code> into <code>[6,10) Ambient=Footsteps</code> because the audible reading is unchanged (<code>EA-31</code>).
+  </div>
+
+  <footer>
+    <span>Nawal Fateh (242211) &bull; CS-301L Section B</span>
+    <span>Echo Atlas — Quiz 1 Report</span>
+  </footer>
+</body>
+</html>
