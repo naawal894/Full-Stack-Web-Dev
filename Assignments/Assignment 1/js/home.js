@@ -168,7 +168,6 @@ function loadNewsFeed(currentUser) {
         const author = getUserById(post.authorId);
         if (!author) return '';
 
-        const isAuthor = post.authorId === currentUser.id;
         const isLiked = post.likes.includes(currentUser.id);
         const isDisliked = post.dislikes.includes(currentUser.id);
 
@@ -186,12 +185,6 @@ function loadNewsFeed(currentUser) {
             ? `<span class="badge bg-success-subtle text-success small" style="font-size:0.7rem;"><i class="bi bi-circle-fill me-1" style="font-size:0.45rem;"></i>Online now</span>`
             : `<span class="text-muted small" style="font-size:0.75rem;"><i class="bi bi-clock-history me-1 text-info"></i>Last active: ${timeSince(author.lastLogin)}</span>`;
 
-        const deleteBtn = isAuthor ? `
-            <button class="btn btn-sm btn-link text-danger p-0 ms-auto" onclick="confirmDeletePost('${post.id}')" title="Delete post">
-                <i class="bi bi-trash3"></i>
-            </button>
-        ` : '';
-
         return `
             <div class="glass-card post-card mb-3 p-3" data-post-id="${post.id}">
                 <div class="post-header align-items-start">
@@ -201,7 +194,6 @@ function loadNewsFeed(currentUser) {
                     <div class="flex-grow-1">
                         <div class="d-flex align-items-center justify-content-between">
                             <a href="profile.html?user=${author.id}" class="post-author-link">${author.fullName}</a>
-                            ${deleteBtn}
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
                             <span class="post-time"><i class="bi bi-clock me-1"></i>${timeSince(post.timestamp)}</span>
@@ -215,61 +207,16 @@ function loadNewsFeed(currentUser) {
                 <div class="post-actions">
                     <button class="post-action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
                         <i class="bi ${isLiked ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up'}"></i>
-                        <span class="like-count" onclick="event.stopPropagation(); showReactions('${post.id}', 'likes')" title="Click to view who liked">${post.likes.length}</span> Like${post.likes.length !== 1 ? 's' : ''}
+                        <span class="like-count">${post.likes.length}</span> Like${post.likes.length !== 1 ? 's' : ''}
                     </button>
                     <button class="post-action-btn ${isDisliked ? 'disliked' : ''}" onclick="toggleDislike('${post.id}')">
                         <i class="bi ${isDisliked ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down'}"></i>
-                        <span class="dislike-count" onclick="event.stopPropagation(); showReactions('${post.id}', 'dislikes')" title="Click to view who disliked">${post.dislikes.length}</span> Dislike${post.dislikes.length !== 1 ? 's' : ''}
+                        <span class="dislike-count">${post.dislikes.length}</span> Dislike${post.dislikes.length !== 1 ? 's' : ''}
                     </button>
                 </div>
             </div>
         `;
     }).join('');
-}
-
-// ===== Delete Post =====
-function confirmDeletePost(postId) {
-    if (confirm('Are you sure you want to delete this post?')) {
-        deletePost(postId);
-        const currentUser = getUserById(getCurrentUserId());
-        document.getElementById('sidebarPostCount').textContent = getPosts().filter(p => p.authorId === currentUser.id).length;
-        loadNewsFeed(currentUser);
-    }
-}
-
-// ===== Reactions Modal (Who Liked/Disliked) =====
-function showReactions(postId, type) {
-    const post = getPosts().find(p => p.id === postId);
-    if (!post) return;
-
-    const modalTitle = document.getElementById('reactionsModalTitle');
-    const reactionsList = document.getElementById('reactionsList');
-
-    const userIds = type === 'likes' ? post.likes : post.dislikes;
-    modalTitle.innerHTML = type === 'likes'
-        ? `<i class="bi bi-hand-thumbs-up-fill text-info me-2"></i>Liked By (${userIds.length})`
-        : `<i class="bi bi-hand-thumbs-down-fill text-danger me-2"></i>Disliked By (${userIds.length})`;
-
-    if (userIds.length === 0) {
-        reactionsList.innerHTML = `<p class="text-muted small text-center my-3">No one has ${type === 'likes' ? 'liked' : 'disliked'} this post yet.</p>`;
-    } else {
-        reactionsList.innerHTML = userIds.map(id => {
-            const u = getUserById(id);
-            if (!u) return '';
-            return `
-                <a href="profile.html?user=${u.id}" class="d-flex align-items-center gap-2 p-2 rounded text-decoration-none text-white hover-bg">
-                    <img src="${u.avatar}" alt="${u.fullName}" width="32" height="32" class="rounded-circle">
-                    <div>
-                        <div class="fw-semibold small">${u.fullName}</div>
-                        <small class="text-muted">@${u.username}</small>
-                    </div>
-                </a>
-            `;
-        }).join('');
-    }
-
-    const modal = new bootstrap.Modal(document.getElementById('reactionsModal'));
-    modal.show();
 }
 
 // ===== Like / Dislike =====
@@ -520,8 +467,6 @@ function escapeHtml(text) {
 // Global window exposure for inline onclick handlers
 window.toggleLike = toggleLike;
 window.toggleDislike = toggleDislike;
-window.confirmDeletePost = confirmDeletePost;
-window.showReactions = showReactions;
 window.sendFriendRequest = sendFriendRequest;
 window.acceptFriendRequest = acceptFriendRequest;
 window.declineFriendRequest = declineFriendRequest;

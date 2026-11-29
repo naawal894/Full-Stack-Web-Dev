@@ -34,24 +34,7 @@
                 <!-- Auth Card -->
                 <div class="glass-card login-card">
                     <div class="card-body p-4">
-                        <!-- Navigation Tabs -->
-                        <ul class="nav nav-pills nav-fill auth-tabs mb-4" id="authTabs" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link active" id="loginTabBtn" data-bs-toggle="pill" data-bs-target="#loginTab" type="button" role="tab">
-                                    <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="registerTabBtn" data-bs-toggle="pill" data-bs-target="#registerTab" type="button" role="tab">
-                                    <i class="bi bi-person-plus-fill me-1"></i>Register
-                                </button>
-                            </li>
-                        </ul>
-
-                        <div class="tab-content" id="authTabsContent">
-                            <!-- ================= SIGN IN TAB ================= -->
-                            <div class="tab-pane fade show active" id="loginTab" role="tabpanel">
-                                <h2 class="card-title text-center mb-1 fw-bold text-white" style="font-size:1.35rem;">Welcome Back</h2>
+                        <h2 class="card-title text-center mb-1 fw-bold text-white" style="font-size:1.35rem;">Welcome Back</h2>
                                 <p class="text-center text-white-50 mb-3" style="font-size:0.85rem;">Sign in to your ConnecFriend account</p>
                                 
                                 <!-- Login Alerts -->
@@ -98,11 +81,6 @@
                                     </button>
                                 </form>
 
-                                <div class="text-center mb-3">
-                                    <span class="small text-white">Don't have an account? </span>
-                                    <a href="#" class="small text-decoration-none fw-bold auth-switch-link text-info ms-1" id="goToRegisterLink">Register here</a>
-                                </div>
-
                                 <!-- Quick Login Section -->
                                 <div class="pt-3 border-top border-secondary">
                                     <p class="text-center text-white small mb-2 fw-semibold"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Demo Accounts</p>
@@ -110,111 +88,6 @@
                                         <!-- Populated by JS -->
                                     </div>
                                 </div>
-                            </div>
-
-                            <!-- ================= REGISTER TAB ================= -->
-                            <div class="tab-pane fade" id="registerTab" role="tabpanel">
-                                <h2 class="card-title text-center mb-1 fw-bold text-white" style="font-size:1.35rem;">Join ConnecFriend</h2>
-                                <p class="text-center text-white-50 mb-3" style="font-size:0.85rem;">Create a persistent profile in seconds</p>
-
-                                <!-- Register Alerts -->
-                                <div id="registerError" class="alert alert-danger d-none fade-in" role="alert">
-                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                    <span id="registerErrorMsg"></span>
-                                </div>
-                                <div id="registerSuccess" class="alert alert-success d-none fade-in" role="alert">
-                                    <i class="bi bi-check-circle-fill me-2"></i>
-                                    <span id="registerSuccessMsg"></span>
-                                </div>
-
-                                <form id="registerForm" novalidate>
-                                    <!-- Full Name -->
-                                    <div class="form-floating mb-2">
-                                        <input type="text" class="form-control glass-input" id="regFullName" placeholder=" " required>
-                                        <label for="regFullName"><i class="bi bi-card-heading me-2"></i>Full Name</label>
-                                        <div class="invalid-feedback">Please enter your full name.</div>
-                                    </div>
-
-                                    <!-- Username -->
-                                    <div class="form-floating mb-2">
-                                        <input type="text" class="form-control glass-input" id="regUsername" placeholder=" " required autocomplete="username">
-                                        <label for="regUsername"><i class="bi bi-at me-2"></i>Username</label>
-                                        <div class="invalid-feedback">Please choose a valid unique username (letters, numbers, underscore).</div>
-                                    </div>
-
-                                    <div class="row g-2 mb-2">
-                                        <!-- Password -->
-                                        <div class="col-6">
-                                            <div class="form-floating position-relative">
-                                                <input type="password" class="form-control glass-input" id="regPassword" placeholder=" " required>
-                                                <label for="regPassword"><i class="bi bi-lock me-1"></i>Password</label>
-                                                <div class="invalid-feedback">At least 4 characters.</div>
-                                            </div>
-                                        </div>
-                                        <!-- Confirm Password -->
-                                        <div class="col-6">
-                                            <div class="form-floating">
-                                                <input type="password" class="form-control glass-input" id="regConfirmPassword" placeholder=" " required>
-                                                <label for="regConfirmPassword"><i class="bi bi-shield-check me-1"></i>Confirm</label>
-                                                <div class="invalid-feedback">Passwords must match.</div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Bio -->
-                                    <div class="form-floating mb-2">
-                                        <input type="text" class="form-control glass-input" id="regBio" placeholder=" ">
-                                        <label for="regBio"><i class="bi bi-chat-quote me-2"></i>Short Bio (optional)</label>
-                                    </div>
-
-                                    <!-- Location & Education row -->
-                                    <div class="row g-2 mb-2">
-                                        <div class="col-6">
-                                            <div class="form-floating">
-                                                <input type="text" class="form-control glass-input" id="regLocation" placeholder=" ">
-                                                <label for="regLocation"><i class="bi bi-geo-alt me-1"></i>Location</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-6">
-                                            <div class="form-floating">
-                                                <input type="text" class="form-control glass-input" id="regEducation" placeholder=" ">
-                                                <label for="regEducation"><i class="bi bi-mortarboard me-1"></i>Education</label>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Work / Occupation -->
-                                    <div class="form-floating mb-3">
-                                        <input type="text" class="form-control glass-input" id="regWork" placeholder=" ">
-                                        <label for="regWork"><i class="bi bi-briefcase me-2"></i>Work / Occupation (optional)</label>
-                                    </div>
-
-                                    <!-- Avatar Color Preset Selection -->
-                                    <div class="mb-3">
-                                        <label class="form-label small text-muted d-block mb-1">Pick Avatar Color Theme:</label>
-                                        <div class="d-flex gap-2 justify-content-center" id="avatarColorPicker">
-                                            <button type="button" class="avatar-theme-btn active" data-hue="260" style="background:hsl(260,70%,55%)" title="Purple"></button>
-                                            <button type="button" class="avatar-theme-btn" data-hue="340" style="background:hsl(340,70%,55%)" title="Pink"></button>
-                                            <button type="button" class="avatar-theme-btn" data-hue="180" style="background:hsl(180,70%,55%)" title="Teal"></button>
-                                            <button type="button" class="avatar-theme-btn" data-hue="30" style="background:hsl(30,70%,55%)" title="Orange"></button>
-                                            <button type="button" class="avatar-theme-btn" data-hue="140" style="background:hsl(140,70%,55%)" title="Green"></button>
-                                            <button type="button" class="avatar-theme-btn" data-hue="210" style="background:hsl(210,70%,55%)" title="Blue"></button>
-                                        </div>
-                                    </div>
-
-                                    <!-- Register Submit Button -->
-                                    <button type="submit" class="btn btn-primary w-100 btn-gradient btn-lg mb-3" id="registerBtn">
-                                        <span class="btn-text"><i class="bi bi-check-circle me-1"></i>Create Account</span>
-                                        <span class="spinner-border spinner-border-sm d-none" id="registerSpinner" role="status"></span>
-                                    </button>
-                                </form>
-
-                                <div class="text-center">
-                                    <span class="small text-white">Already have an account? </span>
-                                    <a href="#" class="small text-decoration-none fw-bold auth-switch-link text-info ms-1" id="goToLoginLink">Sign In here</a>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
 

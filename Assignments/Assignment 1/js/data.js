@@ -331,11 +331,6 @@ function getRatingIcon(rating) {
 }
 
 // ===== Extended Helper Methods for Full Interactivity =====
-function deletePost(postId) {
-    const posts = getPosts().filter(p => p.id !== postId);
-    setPosts(posts);
-}
-
 function removeFriend(userId1, userId2) {
     const users = getUsers();
     const u1 = users.find(u => u.id === userId1);
@@ -369,16 +364,6 @@ function saveRating(fromId, toId, ratingVal) {
         ratings.push({ fromId, toId, rating: ratingVal });
     }
     setRatings(ratings);
-}
-
-function resetDemoData() {
-    localStorage.removeItem(DB_KEYS.INITIALIZED);
-    localStorage.removeItem(DB_KEYS.USERS);
-    localStorage.removeItem(DB_KEYS.POSTS);
-    localStorage.removeItem(DB_KEYS.MESSAGES);
-    localStorage.removeItem(DB_KEYS.FRIEND_REQUESTS);
-    localStorage.removeItem(DB_KEYS.RATINGS);
-    seedData();
 }
 
 // ===== Initialize =====

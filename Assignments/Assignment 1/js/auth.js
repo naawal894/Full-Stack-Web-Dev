@@ -40,18 +40,6 @@ function setupNavbar(currentUser) {
         });
     }
 
-    // Reset Data
-    const resetDataBtn = document.getElementById('resetDataBtn');
-    if (resetDataBtn) {
-        resetDataBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (confirm('Reset all demo data back to default initial state?')) {
-                resetDemoData();
-                window.location.reload();
-            }
-        });
-    }
-
     // Unread message badge
     updateMsgBadge(currentUser.id);
 

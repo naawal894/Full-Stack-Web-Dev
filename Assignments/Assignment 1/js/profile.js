@@ -34,7 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
     loadProfileFriends(viewUser, currentUser);
     loadProfilePosts(viewUser, currentUser);
     setupRatingModal(viewUser, currentUser);
-    setupEditProfile(currentUser);
     setupIgnoreList(currentUser);
 });
 
@@ -62,9 +61,6 @@ function loadProfileHeader(viewUser, currentUser, isOwnProfile) {
 
     if (isOwnProfile) {
         actionsDiv.innerHTML = `
-            <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#editProfileModal">
-                <i class="bi bi-pencil-square me-1"></i>Edit Profile
-            </button>
             <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#ignoreListModal" title="Manage blocked users">
                 <i class="bi bi-slash-circle me-1"></i>Ignore List (${currentUser.ignoreList ? currentUser.ignoreList.length : 0})
             </button>
@@ -231,7 +227,6 @@ function loadProfilePosts(viewUser, currentUser) {
     container.innerHTML = visiblePosts.map(post => {
         const isLiked = post.likes.includes(currentUser.id);
         const isDisliked = post.dislikes.includes(currentUser.id);
-        const isAuthor = post.authorId === currentUser.id;
 
         let shareTag = '';
         if (post.shareScope === 'select') {
@@ -242,12 +237,6 @@ function loadProfilePosts(viewUser, currentUser) {
             shareTag = `<span class="post-share-tag"><i class="bi bi-people-fill me-1"></i>Shared with ${names.join(', ')}</span>`;
         }
 
-        const deleteBtn = isAuthor ? `
-            <button class="btn btn-sm btn-link text-danger p-0 ms-auto" onclick="deleteProfilePost('${post.id}')" title="Delete post">
-                <i class="bi bi-trash3"></i>
-            </button>
-        ` : '';
-
         return `
             <div class="glass-card post-card mb-3 p-3" data-post-id="${post.id}">
                 <div class="post-header align-items-start">
@@ -255,7 +244,6 @@ function loadProfilePosts(viewUser, currentUser) {
                     <div class="flex-grow-1">
                         <div class="d-flex align-items-center justify-content-between">
                             <span class="fw-bold">${viewUser.fullName}</span>
-                            ${deleteBtn}
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
                             <span class="post-time"><i class="bi bi-clock me-1"></i>${timeSince(post.timestamp)}</span>
@@ -279,17 +267,6 @@ function loadProfilePosts(viewUser, currentUser) {
             </div>
         `;
     }).join('');
-}
-
-function deleteProfilePost(postId) {
-    if (confirm('Delete this post?')) {
-        deletePost(postId);
-        const currentUser = getUserById(getCurrentUserId());
-        const params = new URLSearchParams(window.location.search);
-        const viewUserId = params.get('user') || currentUser.id;
-        const viewUser = getUserById(viewUserId);
-        loadProfilePosts(viewUser, currentUser);
-    }
 }
 
 // ===== Like / Dislike on Profile Page =====
@@ -363,52 +340,6 @@ function setupRatingModal(viewUser, currentUser) {
                 loadProfileFriends(viewUser, currentUser);
             }, 300);
         });
-    });
-}
-
-// ===== Edit Profile Modal =====
-function setupEditProfile(currentUser) {
-    const form = document.getElementById('editProfileForm');
-    const nameInput = document.getElementById('editFullName');
-    const bioInput = document.getElementById('editBio');
-    const locInput = document.getElementById('editLocation');
-    const eduInput = document.getElementById('editEducation');
-    const workInput = document.getElementById('editWork');
-
-    if (!form) return;
-
-    // Prefill form
-    nameInput.value = currentUser.fullName || '';
-    bioInput.value = currentUser.bio || '';
-    locInput.value = currentUser.location || '';
-    eduInput.value = currentUser.education || '';
-    workInput.value = currentUser.work || '';
-
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const updatedName = nameInput.value.trim();
-        if (!updatedName) {
-            alert('Full Name cannot be empty.');
-            return;
-        }
-
-        const user = getUserById(currentUser.id);
-        user.fullName = updatedName;
-        user.bio = bioInput.value.trim();
-        user.location = locInput.value.trim();
-        user.education = eduInput.value.trim();
-        user.work = workInput.value.trim();
-
-        updateUser(user);
-
-        // Hide modal
-        const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
-        if (modal) modal.hide();
-
-        // Refresh UI
-        loadProfileHeader(user, user, true);
-        loadProfileInfo(user);
-        alert('Profile successfully updated and saved in local storage!');
     });
 }
 
@@ -507,7 +438,6 @@ function escapeHtml(text) {
 // Global window exposure for inline onclick handlers
 window.handleToggleIgnore = handleToggleIgnore;
 window.handleUnfriend = handleUnfriend;
-window.deleteProfilePost = deleteProfilePost;
 window.toggleLikeProfile = toggleLikeProfile;
 window.toggleDislikeProfile = toggleDislikeProfile;
 window.unblockFromModal = unblockFromModal;
