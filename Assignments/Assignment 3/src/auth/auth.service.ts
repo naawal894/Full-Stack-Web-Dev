@@ -26,13 +26,13 @@ export class AuthService {
 
   async register(dto: RegisterDto): Promise<Omit<User, 'passwordHash'>> {
     const email = dto.email.trim().toLowerCase();
-    const existingUser = this.store.findUserByEmail(email);
+    const existingUser = await this.store.findUserByEmail(email);
     if (existingUser) {
       throw new ConflictException('A user with this email already exists');
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
-    const user = this.store.createUser({
+    const user = await this.store.createUser({
       fullName: dto.fullName.trim(),
       email,
       passwordHash,
@@ -46,12 +46,15 @@ export class AuthService {
     dto: LoginDto,
   ): Promise<{ access_token: string; user: Omit<User, 'passwordHash'> }> {
     const email = dto.email.trim().toLowerCase();
-    const user = this.store.findUserByEmail(email);
+    const user = await this.store.findUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
+    const isPasswordValid = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
