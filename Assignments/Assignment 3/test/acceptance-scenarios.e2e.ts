@@ -368,7 +368,7 @@ async function runAcceptanceTests() {
 
     // 5.2 Requester Active Request Limit (Max 5 active)
     // Sara currently has Request 2 (ASSIGNED). Let's create requests until she has 5 active, then test 6th.
-    const saraActiveCount = store.getRequests().filter(
+    const saraActiveCount = (await store.getRequests()).filter(
       r => r.requesterId === 2 && r.status !== RequestStatus.CLOSED && r.status !== RequestStatus.CANCELLED
     ).length;
 
@@ -621,7 +621,7 @@ async function runAcceptanceTests() {
     assert(rejectedCount === 3, `Excess 3 concurrent requests rejected with 409 (actual: ${rejectedCount})`);
 
     // Verify stored active count in database
-    const finalStoredCount = store.getRequests().filter(
+    const finalStoredCount = (await store.getRequests()).filter(
       r => r.requesterId === raceUserRes.body.data.id && r.status !== RequestStatus.CLOSED && r.status !== RequestStatus.CANCELLED
     ).length;
     assert(finalStoredCount === 5, `Store strictly preserved 5 active requests (actual: ${finalStoredCount})`);
