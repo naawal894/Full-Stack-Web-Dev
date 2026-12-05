@@ -18,13 +18,12 @@ export class CategoriesService {
     private readonly store: IFixFlowStore,
   ) {}
 
-  create(dto: CreateCategoryDto): Category {
-    const existing = this.store
-      .getCategories()
-      .find((c) => c.name.toLowerCase() === dto.name.toLowerCase());
-
+  async create(dto: CreateCategoryDto): Promise<Category> {
+    const existing = await this.store.findCategoryByName(dto.name);
     if (existing) {
-      throw new ConflictException(`Category with name "${dto.name}" already exists`);
+      throw new ConflictException(
+        `Category with name "${dto.name}" already exists`,
+      );
     }
 
     return this.store.createCategory({
@@ -34,8 +33,8 @@ export class CategoriesService {
     });
   }
 
-  update(id: number, dto: UpdateCategoryDto): Category {
-    const category = this.findById(id);
+  async update(id: number, dto: UpdateCategoryDto): Promise<Category> {
+    await this.findById(id);
 
     const hasValidFields =
       dto !== undefined &&
@@ -45,29 +44,27 @@ export class CategoriesService {
         dto.active !== undefined);
 
     if (!hasValidFields) {
-      throw new BadRequestException('At least one field must be provided for update');
+      throw new BadRequestException(
+        'At least one field must be provided for update',
+      );
     }
 
     if (dto.name !== undefined) {
-      const duplicate = this.store
-        .getCategories()
-        .find(
-          (c) =>
-            c.id !== id &&
-            c.name.toLowerCase() === dto.name!.toLowerCase(),
+      const duplicate = await this.store.findCategoryByName(dto.name);
+      if (duplicate && duplicate.id !== id) {
+        throw new ConflictException(
+          `Category with name "${dto.name}" already exists`,
         );
-
-      if (duplicate) {
-        throw new ConflictException(`Category with name "${dto.name}" already exists`);
       }
     }
 
-    const updates: Partial<Pick<Category, 'name' | 'description' | 'active'>> = {};
+    const updates: Partial<Pick<Category, 'name' | 'description' | 'active'>> =
+      {};
     if (dto.name !== undefined) updates.name = dto.name;
     if (dto.description !== undefined) updates.description = dto.description;
     if (dto.active !== undefined) updates.active = dto.active;
 
-    const updated = this.store.updateCategory(id, updates);
+    const updated = await this.store.updateCategory(id, updates);
     if (!updated) {
       throw new NotFoundException(`Category with ID ${id} not found`);
     }
@@ -75,12 +72,13 @@ export class CategoriesService {
     return updated;
   }
 
-  findAll(): Category[] {
-    return this.store.getCategories().filter((c) => c.active);
+  async findAll(): Promise<Category[]> {
+    const categories = await this.store.getCategories();
+    return categories.filter((c) => c.active);
   }
 
-  findById(id: number): Category {
-    const category = this.store.findCategoryById(id);
+  async findById(id: number): Promise<Category> {
+    const category = await this.store.findCategoryById(id);
     if (!category) {
       throw new NotFoundException(`Category with ID ${id} not found`);
     }

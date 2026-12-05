@@ -26,7 +26,7 @@ export class CategoriesController {
   @Get()
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
-  findAll(): Category[] {
+  findAll(): Promise<Category[]> {
     return this.categoriesService.findAll();
   }
 
@@ -34,7 +34,7 @@ export class CategoriesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.DISPATCHER)
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() createCategoryDto: CreateCategoryDto): Category {
+  create(@Body() createCategoryDto: CreateCategoryDto): Promise<Category> {
     return this.categoriesService.create(createCategoryDto);
   }
 
@@ -45,7 +45,7 @@ export class CategoriesController {
   update(
     @Param('id', CustomParseIntPipe) id: number,
     @Body() updateCategoryDto: UpdateCategoryDto,
-  ): Category {
+  ): Promise<Category> {
     return this.categoriesService.update(id, updateCategoryDto);
   }
 }
