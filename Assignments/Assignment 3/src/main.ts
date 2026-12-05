@@ -41,11 +41,14 @@ async function bootstrap() {
 
   app.useGlobalInterceptors(new ResponseInterceptor());
 
-  // Populate seed data on boot if store is empty
+  // Populate seed data on boot if database is empty
   const store = app.get<IFixFlowStore>(FIXFLOW_STORE);
-  if (store.getUsers().length === 0) {
+  const existingUsers = await store.getUsers();
+  if (existingUsers.length === 0) {
     await populateSeedData(store, false);
-    console.log('FixFlow seeded with initial demonstration accounts and categories.');
+    console.log(
+      'FixFlow seeded with initial demonstration accounts and categories.',
+    );
   }
 
   const port = process.env.PORT || 3000;
