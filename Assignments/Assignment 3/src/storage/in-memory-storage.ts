@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { IFixFlowStore } from '../common/interfaces/storage.interface';
+import { RequestStatus } from '../common/constants';
+import {
+  IFixFlowStore,
+  RequestQueryFilters,
+} from '../common/interfaces/storage.interface';
 import {
   User,
   Category,
@@ -26,7 +30,7 @@ export class InMemoryStorage implements IFixFlowStore {
   // User Operations
   // ==========================================
 
-  findUserById(id: number): User | undefined {
+  async findUserById(id: number): Promise<User | undefined> {
     const user = this.users.get(id);
     if (!user) return undefined;
     return {
@@ -37,7 +41,7 @@ export class InMemoryStorage implements IFixFlowStore {
     };
   }
 
-  findUserByEmail(email: string): User | undefined {
+  async findUserByEmail(email: string): Promise<User | undefined> {
     const normalized = email.toLowerCase();
     for (const user of this.users.values()) {
       if (user.email.toLowerCase() === normalized) {
@@ -52,7 +56,7 @@ export class InMemoryStorage implements IFixFlowStore {
     return undefined;
   }
 
-  createUser(data: Omit<User, 'id' | 'createdAt'>): User {
+  async createUser(data: Omit<User, 'id' | 'createdAt'>): Promise<User> {
     const user: User = {
       ...data,
       id: this.userIdCounter++,
@@ -67,7 +71,7 @@ export class InMemoryStorage implements IFixFlowStore {
     };
   }
 
-  getUsers(): User[] {
+  async getUsers(): Promise<User[]> {
     return Array.from(this.users.values()).map((user) => ({
       ...user,
       ...(user.supportedCategoryIds
@@ -80,12 +84,12 @@ export class InMemoryStorage implements IFixFlowStore {
   // Category Operations
   // ==========================================
 
-  findCategoryById(id: number): Category | undefined {
+  async findCategoryById(id: number): Promise<Category | undefined> {
     const category = this.categories.get(id);
     return category ? { ...category } : undefined;
   }
 
-  findCategoryByName(name: string): Category | undefined {
+  async findCategoryByName(name: string): Promise<Category | undefined> {
     const normalized = name.toLowerCase();
     for (const category of this.categories.values()) {
       if (category.name.toLowerCase() === normalized) {
@@ -95,9 +99,9 @@ export class InMemoryStorage implements IFixFlowStore {
     return undefined;
   }
 
-  createCategory(
+  async createCategory(
     data: Omit<Category, 'id' | 'createdAt' | 'updatedAt'>,
-  ): Category {
+  ): Promise<Category> {
     const now = new Date();
     const category: Category = {
       ...data,
@@ -109,10 +113,10 @@ export class InMemoryStorage implements IFixFlowStore {
     return { ...category };
   }
 
-  updateCategory(
+  async updateCategory(
     id: number,
     updates: Partial<Pick<Category, 'name' | 'description' | 'active'>>,
-  ): Category | undefined {
+  ): Promise<Category | undefined> {
     const existing = this.categories.get(id);
     if (!existing) {
       return undefined;
@@ -128,7 +132,7 @@ export class InMemoryStorage implements IFixFlowStore {
     return { ...updated };
   }
 
-  getCategories(): Category[] {
+  async getCategories(): Promise<Category[]> {
     return Array.from(this.categories.values()).map((category) => ({
       ...category,
     }));
@@ -138,14 +142,14 @@ export class InMemoryStorage implements IFixFlowStore {
   // Service Request Operations
   // ==========================================
 
-  findRequestById(id: number): ServiceRequest | undefined {
+  async findRequestById(id: number): Promise<ServiceRequest | undefined> {
     const request = this.requests.get(id);
     return request ? { ...request } : undefined;
   }
 
-  createRequest(
+  async createRequest(
     data: Omit<ServiceRequest, 'id' | 'createdAt' | 'updatedAt'>,
-  ): ServiceRequest {
+  ): Promise<ServiceRequest> {
     const now = new Date();
     const request: ServiceRequest = {
       ...data,
@@ -157,10 +161,10 @@ export class InMemoryStorage implements IFixFlowStore {
     return { ...request };
   }
 
-  updateRequest(
+  async updateRequest(
     id: number,
     updates: Partial<ServiceRequest>,
-  ): ServiceRequest | undefined {
+  ): Promise<ServiceRequest | undefined> {
     const existing = this.requests.get(id);
     if (!existing) {
       return undefined;
@@ -176,17 +180,82 @@ export class InMemoryStorage implements IFixFlowStore {
     return { ...updated };
   }
 
-  getRequests(): ServiceRequest[] {
+  async getRequests(): Promise<ServiceRequest[]> {
     return Array.from(this.requests.values()).map((request) => ({
       ...request,
     }));
+  }
+
+  async countActiveRequestsByRequester(requesterId: number): Promise<number> {
+    let count = 0;
+    for (const r of this.requests.values()) {
+      if (
+        r.requesterId === requesterId &&
+        r.status !== RequestStatus.CLOSED &&
+        r.status !== RequestStatus.CANCELLED
+      ) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  async countActiveJobsByTechnician(technicianId: number): Promise<number> {
+    let count = 0;
+    for (const r of this.requests.values()) {
+      if (
+        r.assignedTechnicianId === technicianId &&
+        (r.status === RequestStatus.ASSIGNED ||
+          r.status === RequestStatus.IN_PROGRESS)
+      ) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  async queryRequests(
+    filters: RequestQueryFilters,
+  ): Promise<{ items: ServiceRequest[]; total: number }> {
+    let list = Array.from(this.requests.values());
+
+    if (filters.requesterId !== undefined) {
+      list = list.filter((r) => r.requesterId === filters.requesterId);
+    }
+    if (filters.assignedTechnicianId !== undefined) {
+      list = list.filter(
+        (r) => r.assignedTechnicianId === filters.assignedTechnicianId,
+      );
+    }
+    if (filters.search) {
+      const lower = filters.search.toLowerCase();
+      list = list.filter((r) => r.title.toLowerCase().includes(lower));
+    }
+    if (filters.categoryId !== undefined) {
+      list = list.filter((r) => r.categoryId === filters.categoryId);
+    }
+    if (filters.status) {
+      list = list.filter((r) => r.status === filters.status);
+    }
+    if (filters.priority) {
+      list = list.filter((r) => r.priority === filters.priority);
+    }
+
+    list.sort((a, b) => b.id - a.id);
+    const total = list.length;
+    const start = (filters.page - 1) * filters.limit;
+    const items = list.slice(start, start + filters.limit).map((r) => ({ ...r }));
+
+    return { items, total };
   }
 
   // ==========================================
   // Status History Operations
   // ==========================================
 
-  createStatusHistory(entry: Omit<StatusHistory, 'id'>): StatusHistory {
+  async createStatusHistory(
+    entry: Omit<StatusHistory, 'id'>,
+  ): Promise<StatusHistory> {
     const history: StatusHistory = {
       ...entry,
       id: this.statusHistoryIdCounter++,
@@ -196,7 +265,9 @@ export class InMemoryStorage implements IFixFlowStore {
     return { ...history };
   }
 
-  getStatusHistoryByRequestId(requestId: number): StatusHistory[] {
+  async getStatusHistoryByRequestId(
+    requestId: number,
+  ): Promise<StatusHistory[]> {
     const results: StatusHistory[] = [];
     for (const history of this.statusHistories.values()) {
       if (history.requestId === requestId) {
@@ -210,7 +281,9 @@ export class InMemoryStorage implements IFixFlowStore {
   // Feedback Operations
   // ==========================================
 
-  createFeedback(data: Omit<Feedback, 'id' | 'createdAt'>): Feedback {
+  async createFeedback(
+    data: Omit<Feedback, 'id' | 'createdAt'>,
+  ): Promise<Feedback> {
     const feedback: Feedback = {
       ...data,
       id: this.feedbackIdCounter++,
@@ -220,7 +293,9 @@ export class InMemoryStorage implements IFixFlowStore {
     return { ...feedback };
   }
 
-  findFeedbackByRequestId(requestId: number): Feedback | undefined {
+  async findFeedbackByRequestId(
+    requestId: number,
+  ): Promise<Feedback | undefined> {
     for (const feedback of this.feedbacks.values()) {
       if (feedback.requestId === requestId) {
         return { ...feedback };
@@ -229,17 +304,23 @@ export class InMemoryStorage implements IFixFlowStore {
     return undefined;
   }
 
-  getFeedbacks(): Feedback[] {
+  async getFeedbacks(): Promise<Feedback[]> {
     return Array.from(this.feedbacks.values()).map((feedback) => ({
       ...feedback,
     }));
   }
 
   // ==========================================
-  // Reset
+  // Transactions & Reset
   // ==========================================
 
-  reset(): void {
+  async runInTransaction<T>(
+    work: (txStore: IFixFlowStore) => Promise<T>,
+  ): Promise<T> {
+    return work(this);
+  }
+
+  async reset(): Promise<void> {
     this.users.clear();
     this.categories.clear();
     this.requests.clear();
