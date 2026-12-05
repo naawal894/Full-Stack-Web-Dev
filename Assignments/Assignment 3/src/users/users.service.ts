@@ -9,8 +9,10 @@ export class UsersService {
     @Inject(FIXFLOW_STORE) private readonly store: IFixFlowStore,
   ) {}
 
-  findById(id: number): Omit<User, 'passwordHash'> | undefined {
-    const user = this.store.findUserById(id);
+  async findById(
+    id: number,
+  ): Promise<Omit<User, 'passwordHash'> | undefined> {
+    const user = await this.store.findUserById(id);
     if (!user) {
       return undefined;
     }
@@ -18,11 +20,12 @@ export class UsersService {
     return sanitized;
   }
 
-  findAll(): User[] {
+  async findAll(): Promise<User[]> {
     return this.store.getUsers();
   }
 
-  getUsersByRole(role: Role): User[] {
-    return this.store.getUsers().filter((user) => user.role === role);
+  async getUsersByRole(role: Role): Promise<User[]> {
+    const users = await this.store.getUsers();
+    return users.filter((user) => user.role === role);
   }
 }
