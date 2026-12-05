@@ -59,7 +59,10 @@ export class DashboardService {
     private readonly store: IFixFlowStore,
   ) {}
 
-  getDashboard(userId: number, userRole: Role | string): DashboardResponse {
+  async getDashboard(
+    userId: number,
+    userRole: Role | string,
+  ): Promise<DashboardResponse> {
     const roleUpper = String(userRole).toUpperCase();
 
     if (roleUpper === Role.REQUESTER) {
@@ -77,8 +80,10 @@ export class DashboardService {
     throw new BadRequestException(`Unsupported role: ${userRole}`);
   }
 
-  private getRequesterDashboard(userId: number): RequesterDashboard {
-    const requests = this.store.getRequests() || [];
+  private async getRequesterDashboard(
+    userId: number,
+  ): Promise<RequesterDashboard> {
+    const requests = (await this.store.getRequests()) || [];
     const userRequests = requests.filter(
       (r) => Number(r.requesterId) === Number(userId),
     );
@@ -104,8 +109,10 @@ export class DashboardService {
     };
   }
 
-  private getTechnicianDashboard(userId: number): TechnicianDashboard {
-    const requests = this.store.getRequests() || [];
+  private async getTechnicianDashboard(
+    userId: number,
+  ): Promise<TechnicianDashboard> {
+    const requests = (await this.store.getRequests()) || [];
     const techRequests = requests.filter(
       (r) =>
         r.assignedTechnicianId != null &&
@@ -135,13 +142,14 @@ export class DashboardService {
     };
   }
 
-  private getDispatcherDashboard(): DispatcherDashboard {
-    const requests = this.store.getRequests() || [];
-    const categories = this.store.getCategories() || [];
-    const users = this.store.getUsers() || [];
-    const feedbacks = this.store.getFeedbacks() || [];
+  private async getDispatcherDashboard(): Promise<DispatcherDashboard> {
+    const [requests, categories, users, feedbacks] = await Promise.all([
+      this.store.getRequests(),
+      this.store.getCategories(),
+      this.store.getUsers(),
+      this.store.getFeedbacks(),
+    ]);
 
-    // System-wide counts by status
     const systemCounts = {
       OPEN: 0,
       ASSIGNED: 0,
@@ -157,7 +165,6 @@ export class DashboardService {
       }
     }
 
-    // Counts by category (category name -> count)
     const categoryCounts: Record<string, number> = {};
     const categoryNameMap = new Map<number, string>();
 
@@ -169,7 +176,7 @@ export class DashboardService {
     for (const req of requests) {
       let catName = categoryNameMap.get(req.categoryId);
       if (!catName) {
-        const found = this.store.findCategoryById(req.categoryId);
+        const found = await this.store.findCategoryById(req.categoryId);
         if (found) {
           catName = found.name;
           categoryNameMap.set(found.id, found.name);
@@ -180,7 +187,6 @@ export class DashboardService {
       }
     }
 
-    // Workload per technician
     const technicians = users.filter((u) => u.role === Role.TECHNICIAN);
 
     const technicianWorkloads: TechnicianWorkload[] = technicians.map(
