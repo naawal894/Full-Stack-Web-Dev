@@ -11,18 +11,19 @@ export async function seed() {
 
   await populateSeedData(store, true);
 
-  // ==========================================
-  // Summary Logging
-  // ==========================================
-  const users: User[] = store.getUsers();
-  const categories: Category[] = store.getCategories();
-  const requests: ServiceRequest[] = store.getRequests();
+  const users: User[] = await store.getUsers();
+  const categories: Category[] = await store.getCategories();
+  const requests: ServiceRequest[] = await store.getRequests();
 
   console.log('\n================ FixFlow Seed Summary ================');
   console.log(`Users seeded (${users.length}):`);
   users.forEach((u: User) => {
-    const cats = u.supportedCategoryIds ? ` [Categories: ${u.supportedCategoryIds.join(', ')}]` : '';
-    console.log(`  - [ID: ${u.id}] ${u.fullName} (${u.role}) - ${u.email}${cats}`);
+    const cats = u.supportedCategoryIds
+      ? ` [Categories: ${u.supportedCategoryIds.join(', ')}]`
+      : '';
+    console.log(
+      `  - [ID: ${u.id}] ${u.fullName} (${u.role}) - ${u.email}${cats}`,
+    );
   });
 
   console.log(`\nCategories seeded (${categories.length}):`);
@@ -31,13 +32,15 @@ export async function seed() {
   });
 
   console.log(`\nRequests seeded (${requests.length}):`);
-  requests.forEach((r: ServiceRequest) => {
-    const tech = r.assignedTechnicianId ? ` -> Tech ID: ${r.assignedTechnicianId}` : '';
-    const historyCount = store.getStatusHistoryByRequestId(r.id).length;
+  for (const r of requests) {
+    const tech = r.assignedTechnicianId
+      ? ` -> Tech ID: ${r.assignedTechnicianId}`
+      : '';
+    const historyCount = (await store.getStatusHistoryByRequestId(r.id)).length;
     console.log(
       `  - [ID: ${r.id}] "${r.title}" (Status: ${r.status}, Priority: ${r.priority}, Requester ID: ${r.requesterId}${tech}, History entries: ${historyCount})`,
     );
-  });
+  }
   console.log('======================================================\n');
 
   await app.close();
