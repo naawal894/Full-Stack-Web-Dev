@@ -1,4 +1,4 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Not } from 'typeorm';
 import { RequestStatus, Role } from '../common/constants';
@@ -21,15 +21,24 @@ import { FeedbackEntity } from '../requests/entities/feedback.entity';
 
 @Injectable()
 export class TypeOrmStorage implements IFixFlowStore {
+  private txManager?: EntityManager;
+
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-    @Optional()
-    private readonly manager?: EntityManager,
   ) {}
 
+  private static forTransaction(
+    dataSource: DataSource,
+    txManager: EntityManager,
+  ): TypeOrmStorage {
+    const store = new TypeOrmStorage(dataSource);
+    store.txManager = txManager;
+    return store;
+  }
+
   private get em(): EntityManager {
-    return this.manager ?? this.dataSource.manager;
+    return this.txManager ?? this.dataSource.manager;
   }
 
   private mapUser(entity: UserEntity): User {
@@ -405,12 +414,12 @@ export class TypeOrmStorage implements IFixFlowStore {
   async runInTransaction<T>(
     work: (txStore: IFixFlowStore) => Promise<T>,
   ): Promise<T> {
-    if (this.manager) {
+    if (this.txManager) {
       return work(this);
     }
 
     return this.dataSource.transaction(async (txManager) => {
-      const txStore = new TypeOrmStorage(this.dataSource, txManager);
+      const txStore = TypeOrmStorage.forTransaction(this.dataSource, txManager);
       return work(txStore);
     });
   }
