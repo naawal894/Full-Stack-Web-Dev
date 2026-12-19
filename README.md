@@ -50,6 +50,8 @@ Each topic or activity is maintained in its own dedicated subdirectory containin
 | :--- | :--- | :--- | :--- |
 | **Assignment 01** | ConnecFriend Social Network UI | [`Assignments/Assignment 1`](./Assignments/Assignment%201) | HTML5, CSS3 Glassmorphism, Bootstrap 5, ES6+ & `localStorage` |
 | **Assignment 02** | FixFlow Campus Maintenance API | [`Assignments/Assignment 2`](./Assignments/Assignment%202) | NestJS, TypeScript, JWT Auth, RBAC, Custom DI Token (`FIXFLOW_STORE`), ValidationPipe, Middleware & Interceptor |
+| **Assignment 03** | FixFlow PostgreSQL Backend | [`Assignments/Assignment 3`](./Assignments/Assignment%203) | NestJS, PostgreSQL, TypeORM, migrations, transactional persistence |
+| **Assignment 04** | FixFlow Full-Stack Campus Services | [`Assignments/Assignment 4`](./Assignments/Assignment%204) | React, TypeScript, routing, role-aware state, NestJS API, PostgreSQL |
 
 ---
 
