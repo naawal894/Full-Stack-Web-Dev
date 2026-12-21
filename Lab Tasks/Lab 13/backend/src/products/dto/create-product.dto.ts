@@ -54,4 +54,8 @@ export class CreateProductDto {
   @IsArray()
   @IsString({ each: true })
   colors?: string[];
+
+  @IsOptional()
+  @IsString()
+  imagePath?: string;
 }
