@@ -56,6 +56,7 @@ export class ProductsService {
       stock: data.stock !== undefined ? Number(data.stock) : 10,
       sizes: Array.isArray(data.sizes) ? data.sizes : ['Standard'],
       colors: Array.isArray(data.colors) ? data.colors : ['Default'],
+      imagePath: data.imagePath?.trim() || null,
       reviews: [],
     });
 
@@ -75,6 +76,8 @@ export class ProductsService {
     if (data.stock !== undefined) product.stock = Number(data.stock);
     if (data.sizes !== undefined) product.sizes = data.sizes;
     if (data.colors !== undefined) product.colors = data.colors;
+    if (data.imagePath !== undefined)
+      product.imagePath = data.imagePath?.trim() || null;
 
     return this.productRepository.save(product);
   }
