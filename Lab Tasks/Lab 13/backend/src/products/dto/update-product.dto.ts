@@ -54,4 +54,8 @@ export class UpdateProductDto {
   @IsArray()
   @IsString({ each: true })
   colors?: string[];
+
+  @IsOptional()
+  @IsString()
+  imagePath?: string;
 }
