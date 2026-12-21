@@ -40,6 +40,9 @@ export class Product {
   @Column({ type: 'simple-array', default: 'Default' })
   colors: string[];
 
+  @Column({ type: 'text', nullable: true })
+  imagePath: string | null;
+
   @OneToMany(() => Review, (review) => review.product, {
     cascade: true,
     eager: true,
