@@ -74,6 +74,7 @@ async function seed() {
 
   // 2. Seed Products & Reviews
   let productsCreated = 0;
+  let productsUpdated = 0;
   for (const p of INITIAL_PRODUCTS) {
     const existing = await productRepo.findOne({ where: { name: p.name } });
     if (!existing) {
@@ -87,6 +88,7 @@ async function seed() {
         stock: p.stock,
         sizes: p.sizes,
         colors: p.colors,
+        imagePath: p.imagePath,
       });
       const savedProduct = await productRepo.save(productEntity);
 
@@ -102,9 +104,15 @@ async function seed() {
         await reviewRepo.save(reviewEntities);
       }
       productsCreated++;
+    } else if (!existing.imagePath && p.imagePath) {
+      existing.imagePath = p.imagePath;
+      await productRepo.save(existing);
+      productsUpdated++;
     }
   }
-  console.log(`Seeded products: ${productsCreated} created.`);
+  console.log(
+    `Seeded products: ${productsCreated} created, ${productsUpdated} updated with imagePath.`,
+  );
 
   // 3. Seed Coupons
   const seedCoupons = [
