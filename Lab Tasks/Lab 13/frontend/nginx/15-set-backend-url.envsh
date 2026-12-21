@@ -1,0 +1,30 @@
+#!/bin/sh
+export PORT="${PORT:-80}"
+
+if [ -n "${BACKEND_URL:-}" ]; then
+  BACKEND_URL="${BACKEND_URL%/}"
+elif [ -n "${BACKEND_HOST:-}" ]; then
+  case "${BACKEND_HOST:-}" in
+    http://*|https://*)
+      BACKEND_URL="${BACKEND_HOST%/}"
+      ;;
+    *.*)
+      if [ "${RENDER:-}" = "true" ]; then
+        BACKEND_URL="https://${BACKEND_HOST%/}"
+      else
+        BACKEND_URL="http://${BACKEND_HOST%/}"
+      fi
+      ;;
+    *)
+      if [ "${RENDER:-}" = "true" ]; then
+        BACKEND_URL="https://${BACKEND_HOST}.onrender.com"
+      else
+        BACKEND_URL="http://${BACKEND_HOST}"
+      fi
+      ;;
+  esac
+else
+  BACKEND_URL="http://backend:3000"
+fi
+
+export BACKEND_URL
