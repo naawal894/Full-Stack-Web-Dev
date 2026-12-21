@@ -9,6 +9,7 @@ export interface Product {
   stock: number;
   sizes: string[];
   colors: string[];
+  imagePath: string;
   reviews: {
     id: number;
     reviewerName: string;
@@ -31,6 +32,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 25,
     sizes: ["XS", "S", "M", "L", "XL"],
     colors: ["Maroon", "Burgundy"],
+    imagePath: "/images/product-1.jpg",
     reviews: [
       {
         id: 1,
@@ -53,6 +55,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 18,
     sizes: ["S", "M", "L"],
     colors: ["Teal", "Emerald"],
+    imagePath: "/images/product-2.jpg",
     reviews: [
       {
         id: 1,
@@ -75,6 +78,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 12,
     sizes: ["S", "M", "L", "XL"],
     colors: ["Navy", "Royal Blue"],
+    imagePath: "/images/product-3.jpg",
     reviews: [],
     createdAt: "2026-10-25T10:00:00.000Z"
   },
@@ -89,6 +93,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 30,
     sizes: ["XS", "S", "M", "L"],
     colors: ["Pink", "Blush"],
+    imagePath: "/images/product-4.jpg",
     reviews: [],
     createdAt: "2026-10-25T10:00:00.000Z"
   },
@@ -103,6 +108,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 40,
     sizes: ["Unstitched"],
     colors: ["Olive Green"],
+    imagePath: "/images/product-5.jpg",
     reviews: [
       {
         id: 1,
@@ -125,6 +131,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 8,
     sizes: ["S", "M", "L"],
     colors: ["Emerald"],
+    imagePath: "/images/product-6.jpg",
     reviews: [],
     createdAt: "2026-10-25T10:00:00.000Z"
   },
@@ -139,6 +146,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 22,
     sizes: ["S", "M", "L", "XL"],
     colors: ["White", "Off-White"],
+    imagePath: "/images/product-7.jpg",
     reviews: [],
     createdAt: "2026-10-25T10:00:00.000Z"
   },
@@ -153,6 +161,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 15,
     sizes: ["S", "M", "L", "XL"],
     colors: ["Black", "Charcoal"],
+    imagePath: "/images/product-8.jpg",
     reviews: [
       {
         id: 1,
